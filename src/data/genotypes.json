@@ -8,11 +8,9 @@
     "ncbiAccession": "EF523740.1",
     "toleranceTier": "Tolerant",
     "maxSubmergenceDuration": "14+ Days",
-    "vegetativeMaxDepthCm": 24,
-    "reproductiveMaxDepthCm": 17,
     "minMoisturePct": 65,
     "maxMoisturePct": 92,
-    "mechanismSummary": "SUB1A-1 ethylene-response factor suppresses gibberellin-mediated shoot elongation, conserving carbohydrate reserves under complete submergence."
+    "mechanismSummary": "SUB1A-1 ethylene-response factor suppresses gibberellin-mediated shoot elongation, conserving carbohydrate reserves under prolonged waterlogging."
   },
   {
     "id": "ir64",
@@ -23,11 +21,9 @@
     "ncbiAccession": "DQ097412.1",
     "toleranceTier": "Moderate",
     "maxSubmergenceDuration": "7 Days",
-    "vegetativeMaxDepthCm": 16,
-    "reproductiveMaxDepthCm": 11,
     "minMoisturePct": 60,
     "maxMoisturePct": 88,
-    "mechanismSummary": "Baseline semi-dwarf lowland cultivar lacking full SUB1A-1 introgression; tolerates shallow transient flooding up to one week."
+    "mechanismSummary": "Baseline semi-dwarf lowland cultivar lacking full SUB1A-1 introgression; tolerates moderate root-zone saturation up to one week."
   },
   {
     "id": "basmati-370",
@@ -38,11 +34,9 @@
     "ncbiAccession": "AF319645.2",
     "toleranceTier": "Sensitive",
     "maxSubmergenceDuration": "3 Days",
-    "vegetativeMaxDepthCm": 10,
-    "reproductiveMaxDepthCm": 7,
     "minMoisturePct": 55,
     "maxMoisturePct": 82,
-    "mechanismSummary": "Aromatic premium cultivar with rapid anaerobic energy depletion and high lodging risk under standing water above 10 cm."
+    "mechanismSummary": "Aromatic premium cultivar with rapid anaerobic energy depletion and high lodging risk above 82% soil saturation."
   },
   {
     "id": "dkc-9144",
@@ -53,11 +47,9 @@
     "ncbiAccession": "NM_001154892",
     "toleranceTier": "Tolerant",
     "maxSubmergenceDuration": "5 Days",
-    "vegetativeMaxDepthCm": 15,
-    "reproductiveMaxDepthCm": 10,
     "minMoisturePct": 50,
     "maxMoisturePct": 78,
-    "mechanismSummary": "Constitutive cortical root aerenchyma channels oxygen from aerial shoots to submerged root tips, delaying hypoxia necrosis."
+    "mechanismSummary": "Constitutive cortical root aerenchyma channels oxygen from aerial shoots to saturated root tips, delaying hypoxia necrosis."
   },
   {
     "id": "pioneer-3396",
@@ -68,8 +60,6 @@
     "ncbiAccession": "M12196.1",
     "toleranceTier": "Moderate",
     "maxSubmergenceDuration": "3 Days",
-    "vegetativeMaxDepthCm": 10,
-    "reproductiveMaxDepthCm": 7,
     "minMoisturePct": 48,
     "maxMoisturePct": 74,
     "mechanismSummary": "Moderate alcohol dehydrogenase (ADH1) induction sustains limited anaerobic ATP generation during short-duration field waterlogging."
@@ -83,11 +73,9 @@
     "ncbiAccession": "BT065120.1",
     "toleranceTier": "Sensitive",
     "maxSubmergenceDuration": "<36 Hours",
-    "vegetativeMaxDepthCm": 6,
-    "reproductiveMaxDepthCm": 4,
     "minMoisturePct": 45,
     "maxMoisturePct": 70,
-    "mechanismSummary": "High-yielding hybrid highly susceptible to root-zone anoxia and stalk rot when perched water exceeds 6 cm."
+    "mechanismSummary": "High-yielding hybrid highly susceptible to root-zone anoxia and stalk rot when moisture exceeds 70% saturation."
   },
   {
     "id": "krl-210",
@@ -98,8 +86,6 @@
     "ncbiAccession": "KF887941.1",
     "toleranceTier": "Tolerant",
     "maxSubmergenceDuration": "4 Days",
-    "vegetativeMaxDepthCm": 14,
-    "reproductiveMaxDepthCm": 9,
     "minMoisturePct": 45,
     "maxMoisturePct": 75,
     "mechanismSummary": "Maintains nodal root proliferation and chlorophyll retention under combined salinity and short-term waterlogging stress."
@@ -113,11 +99,9 @@
     "ncbiAccession": "JX412308.1",
     "toleranceTier": "Moderate",
     "maxSubmergenceDuration": "48 Hours",
-    "vegetativeMaxDepthCm": 10,
-    "reproductiveMaxDepthCm": 7,
     "minMoisturePct": 45,
     "maxMoisturePct": 72,
-    "mechanismSummary": "Standard irrigated bread wheat; tolerates brief canal overflow under 48h before spikelet sterility accelerates."
+    "mechanismSummary": "Standard irrigated bread wheat; tolerates brief over-irrigation under 48h before spikelet sterility accelerates."
   },
   {
     "id": "hd-2967",
@@ -128,10 +112,8 @@
     "ncbiAccession": "GU902114.1",
     "toleranceTier": "Sensitive",
     "maxSubmergenceDuration": "<24 Hours",
-    "vegetativeMaxDepthCm": 8,
-    "reproductiveMaxDepthCm": 5,
     "minMoisturePct": 45,
     "maxMoisturePct": 70,
-    "mechanismSummary": "Rapid ethylene accumulation and root tip death occur within 24 hours of saturated hypoxia above critical depth."
+    "mechanismSummary": "Rapid ethylene accumulation and root tip death occur within 24 hours of saturated hypoxia above 70% moisture."
   }
 ]

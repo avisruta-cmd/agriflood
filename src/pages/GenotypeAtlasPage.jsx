@@ -5,7 +5,6 @@ import {
   Plus,
   ArrowRight,
   Droplets,
-  Waves,
   Clock,
   CheckCircle2,
   X,
@@ -33,12 +32,10 @@ export default function GenotypeAtlasPage() {
     geneticMarker: '',
     toleranceTier: 'Tolerant',
     maxSubmergenceDuration: '10 Days',
-    vegetativeMaxDepthCm: 18,
-    reproductiveMaxDepthCm: 13,
     minMoisturePct: 60,
     maxMoisturePct: 88,
     mechanismSummary:
-      'Custom cultivar profile calibrated for localized floodplain hydrology and root-zone hypoxia tolerance.',
+      'Custom cultivar profile calibrated for localized root-zone moisture and hypoxia tolerance.',
   });
   const [formError, setFormError] = useState('');
 
@@ -60,15 +57,6 @@ export default function GenotypeAtlasPage() {
   const handleLoadGenotype = (id) => {
     selectGenotypeById(id);
     navigate('/');
-  };
-
-  const handleVegDepthChange = (val) => {
-    const veg = Number(val);
-    setFormState((prev) => ({
-      ...prev,
-      vegetativeMaxDepthCm: veg,
-      reproductiveMaxDepthCm: Math.max(1, Math.round(veg * 0.7)),
-    }));
   };
 
   const handleSubmitNewGenotype = (e) => {
@@ -95,8 +83,6 @@ export default function GenotypeAtlasPage() {
       ncbiAccession: 'LOCAL-DB',
       toleranceTier: formState.toleranceTier,
       maxSubmergenceDuration: formState.maxSubmergenceDuration.trim() || '5 Days',
-      vegetativeMaxDepthCm: Number(formState.vegetativeMaxDepthCm),
-      reproductiveMaxDepthCm: Number(formState.reproductiveMaxDepthCm),
       minMoisturePct: Number(formState.minMoisturePct),
       maxMoisturePct: Number(formState.maxMoisturePct),
       mechanismSummary: formState.mechanismSummary.trim(),
@@ -190,20 +176,6 @@ export default function GenotypeAtlasPage() {
                 <div className="grid grid-cols-2 gap-2.5 mb-4">
                   <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
                     <div className="flex items-center gap-1 text-[11px] text-slate-400 mb-1">
-                      <Waves className="w-3.5 h-3.5 text-cyan-400" />
-                      Veg / Repro Depth
-                    </div>
-                    <div className="font-mono text-sm font-bold text-white">
-                      {genotype.vegetativeMaxDepthCm} cm{' '}
-                      <span className="text-slate-500">/</span>{' '}
-                      <span className="text-amber-300">
-                        {genotype.reproductiveMaxDepthCm} cm
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
-                    <div className="flex items-center gap-1 text-[11px] text-slate-400 mb-1">
                       <Droplets className="w-3.5 h-3.5 text-emerald-400" />
                       Moisture Range
                     </div>
@@ -212,14 +184,14 @@ export default function GenotypeAtlasPage() {
                     </div>
                   </div>
 
-                  <div className="col-span-2 rounded-xl bg-white/[0.03] border border-white/[0.06] px-3 py-2 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+                    <div className="flex items-center gap-1 text-[11px] text-slate-400 mb-1">
                       <Clock className="w-3.5 h-3.5 text-amber-400" />
-                      Max Submergence Duration
-                    </span>
-                    <span className="font-mono text-xs font-bold text-amber-200">
+                      Max Saturation
+                    </div>
+                    <div className="font-mono text-sm font-bold text-amber-200">
                       {genotype.maxSubmergenceDuration}
-                    </span>
+                    </div>
                   </div>
                 </div>
 
@@ -256,7 +228,7 @@ export default function GenotypeAtlasPage() {
                   Add Custom Crop Genotype
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Extend biological threshold matrix without hardware firmware changes
+                  Extend biological soil moisture threshold matrix in local state
                 </p>
               </div>
               <button
@@ -356,56 +328,6 @@ export default function GenotypeAtlasPage() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Veg Max Depth (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min={2}
-                    max={30}
-                    value={formState.vegetativeMaxDepthCm}
-                    onChange={(e) => handleVegDepthChange(e.target.value)}
-                    className="w-full rounded-xl bg-white/[0.05] border border-white/[0.1] px-3 py-2 text-sm font-mono text-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Repro Depth (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={30}
-                    value={formState.reproductiveMaxDepthCm}
-                    onChange={(e) =>
-                      setFormState((p) => ({
-                        ...p,
-                        reproductiveMaxDepthCm: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl bg-white/[0.05] border border-white/[0.1] px-3 py-2 text-sm font-mono text-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Max Submergence
-                  </label>
-                  <input
-                    type="text"
-                    value={formState.maxSubmergenceDuration}
-                    onChange={(e) =>
-                      setFormState((p) => ({
-                        ...p,
-                        maxSubmergenceDuration: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl bg-white/[0.05] border border-white/[0.1] px-3 py-2 text-sm font-mono text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
                     Min Moisture (%)
                   </label>
                   <input
@@ -435,6 +357,22 @@ export default function GenotypeAtlasPage() {
                       setFormState((p) => ({
                         ...p,
                         maxMoisturePct: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl bg-white/[0.05] border border-white/[0.1] px-3 py-2 text-sm font-mono text-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                    Max Saturation
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.maxSubmergenceDuration}
+                    onChange={(e) =>
+                      setFormState((p) => ({
+                        ...p,
+                        maxSubmergenceDuration: e.target.value,
                       }))
                     }
                     className="w-full rounded-xl bg-white/[0.05] border border-white/[0.1] px-3 py-2 text-sm font-mono text-white focus:outline-none"

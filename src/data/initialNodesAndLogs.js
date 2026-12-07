@@ -5,15 +5,8 @@ export const INITIAL_NODES = [
     shortName: 'Node 01',
     plotLabel: 'Benchtop Closed-Loop Smart Tub',
     mcu: 'ESP32-WROOM-32D',
-    status: 'ONLINE',
-    batteryPct: 94,
-    solarCharging: true,
-    signalDbm: -48,
-    signalLabel: 'Strong (-48 dBm)',
-    buzzerSpec: '90dB Buzzer / 50m LED Range',
-    firmware: 'v2.4.1-edge',
+    firmware: 'v2.4.1',
     ipAddress: '192.168.4.101',
-    defaultGenotypeId: 'swarna-sub1',
   },
   {
     id: 'node-02',
@@ -21,15 +14,8 @@ export const INITIAL_NODES = [
     shortName: 'Node 02',
     plotLabel: 'Plot A — East Floodplain',
     mcu: 'ESP32-S3 LoRaWAN',
-    status: 'ONLINE',
-    batteryPct: 81,
-    solarCharging: true,
-    signalDbm: -64,
-    signalLabel: 'Good (-64 dBm)',
-    buzzerSpec: '90dB Buzzer / 50m LED Range',
-    firmware: 'v2.4.1-edge',
+    firmware: 'v2.4.1',
     ipAddress: '10.12.0.14',
-    defaultGenotypeId: 'ir64',
   },
   {
     id: 'node-03',
@@ -37,15 +23,8 @@ export const INITIAL_NODES = [
     shortName: 'Node 03',
     plotLabel: 'Plot B — Canal Intake',
     mcu: 'Arduino Nano ESP32',
-    status: 'ONLINE',
-    batteryPct: 68,
-    solarCharging: false,
-    signalDbm: -77,
-    signalLabel: 'Fair (-77 dBm)',
-    buzzerSpec: '90dB Buzzer / 50m LED Range',
-    firmware: 'v2.3.8-edge',
+    firmware: 'v2.3.8',
     ipAddress: '10.12.0.22',
-    defaultGenotypeId: 'dkc-9144',
   },
 ];
 
@@ -57,7 +36,7 @@ export const INITIAL_EVENT_LOGS = [
     category: 'EQUILIBRIUM',
     severity: 'SAFE',
     title: 'Equilibrium Restored — Comfort Band Locked',
-    detail: 'Water depth stabilized at 8.5 cm and soil moisture at 76% for Rice / Swarna-Sub1 (Vegetative). Drain valve sealed.',
+    detail: 'Soil moisture stabilized at 76% for Rice / Swarna-Sub1 (Vegetative). Drain valve sealed.',
   },
   {
     id: 'evt-1005',
@@ -75,7 +54,7 @@ export const INITIAL_EVENT_LOGS = [
     category: 'RISK',
     severity: 'DANGER',
     title: 'Risk Transition: WARNING → DANGER',
-    detail: 'Simulated canal surge pushed root-zone moisture above 92% ceiling. Red LED + 90dB piezo buzzer triggered.',
+    detail: 'Simulated saturation surge pushed root-zone moisture above 92% ceiling. Red LED + 90dB piezo buzzer triggered.',
   },
   {
     id: 'evt-1003',
@@ -84,7 +63,7 @@ export const INITIAL_EVENT_LOGS = [
     category: 'GENOTYPE',
     severity: 'INFO',
     title: 'Genotype Profile Switched → Swarna-Sub1 (Sub1A Gene)',
-    detail: 'Critical flood ceiling dynamically updated to 24.0 cm (Vegetative) and moisture comfort band set to 65%–92%.',
+    detail: 'Moisture comfort band dynamically set to 65%–92% for Rice / Swarna-Sub1.',
   },
   {
     id: 'evt-1002',
@@ -106,29 +85,17 @@ export const INITIAL_EVENT_LOGS = [
   },
 ];
 
-export function generateInitialHistory(waterLevel = 8.5, soilMoisture = 76) {
+export function generateInitialHistory(soilMoisture = 76) {
   const now = new Date();
   const points = [];
-  const offsets = [
-    { dw: -3.2, dm: -6 },
-    { dw: -2.4, dm: -4 },
-    { dw: -1.1, dm: -2 },
-    { dw: 1.8, dm: 5 },
-    { dw: 4.5, dm: 11 },
-    { dw: 6.2, dm: 14 },
-    { dw: 3.1, dm: 7 },
-    { dw: 1.4, dm: 3 },
-    { dw: 0.4, dm: 1 },
-    { dw: 0, dm: 0 },
-  ];
+  const offsets = [-6, -4, -2, 5, 11, 14, 7, 3, 1, 0];
 
   for (let i = 0; i < offsets.length; i++) {
     const t = new Date(now.getTime() - (offsets.length - 1 - i) * 30000);
     const label = t.toTimeString().slice(0, 8);
     points.push({
       time: label,
-      waterLevel: Number(Math.max(0, Math.min(30, waterLevel + offsets[i].dw)).toFixed(1)),
-      soilMoisture: Math.round(Math.max(0, Math.min(100, soilMoisture + offsets[i].dm))),
+      soilMoisture: Math.round(Math.max(0, Math.min(100, soilMoisture + offsets[i]))),
     });
   }
   return points;

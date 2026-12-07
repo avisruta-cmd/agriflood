@@ -3,12 +3,9 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   Activity,
   Dna,
-  Cpu,
   BellRing,
   SlidersHorizontal,
   Droplets,
-  Waves,
-  ShieldCheck,
   ChevronDown,
   ChevronUp,
   Menu,
@@ -23,7 +20,7 @@ const NAV_ITEMS = [
   {
     to: '/',
     label: 'Live Telemetry',
-    sublabel: 'Field & Smart Tub',
+    sublabel: 'Moisture & Actuators',
     icon: Activity,
   },
   {
@@ -33,15 +30,9 @@ const NAV_ITEMS = [
     icon: Dna,
   },
   {
-    to: '/nodes',
-    label: 'Field Nodes & Hardware',
-    sublabel: 'ESP32 & Calibration',
-    icon: Cpu,
-  },
-  {
     to: '/alerts',
     label: 'Alert & Event Logs',
-    sublabel: 'Timeline & Fallback',
+    sublabel: 'Timeline & SMS Alerts',
     icon: BellRing,
   },
 ];
@@ -49,19 +40,15 @@ const NAV_ITEMS = [
 const PAGE_TITLES = {
   '/': {
     title: 'Live Telemetry Dashboard',
-    subtitle: 'Real-time biological survivability & closed-loop actuation',
+    subtitle: 'Real-time biological moisture risk & closed-loop regulation',
   },
   '/genotypes': {
     title: 'Bioinformatics Genotype Atlas',
-    subtitle: 'Crop-specific submergence & root-zone moisture tolerance database',
-  },
-  '/nodes': {
-    title: 'Field Nodes & Hardware',
-    subtitle: 'Edge MCU topology, relay actuators & sensor calibration',
+    subtitle: 'Crop-specific root-zone moisture tolerance database',
   },
   '/alerts': {
     title: 'Alert & Event Logs',
-    subtitle: 'Audit timeline, notification channels & offline edge fail-safe',
+    subtitle: 'Audit timeline & SMS alert channel settings',
   },
 };
 
@@ -77,9 +64,6 @@ export default function ShellLayout({ children }) {
     handleNodeChange,
     activeGenotype,
     growthStage,
-    criticalDepthCm,
-    waterLevel,
-    setWaterLevel,
     soilMoisture,
     setSoilMoisture,
     controlMode,
@@ -88,14 +72,10 @@ export default function ShellLayout({ children }) {
     risk,
     eventLogs,
     applySimulationPreset,
-    websocketAlertsEnabled,
   } = useAgriFlood();
 
   const pageMeta = PAGE_TITLES[location.pathname] || PAGE_TITLES['/'];
   const riskStyle = getRiskStyles(risk.level);
-
-  const waterPctOfScale = Math.min(100, (waterLevel / 30) * 100);
-  const criticalPctOfScale = Math.min(100, (criticalDepthCm / 30) * 100);
 
   return (
     <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex">
@@ -123,7 +103,7 @@ export default function ShellLayout({ children }) {
         <div className="px-5 pt-5 pb-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/20 to-teal-500/10 border border-emerald-400/30 flex items-center justify-center shadow-[0_0_20px_-4px_rgba(16,185,129,0.45)]">
-              <Waves className="w-5 h-5 text-emerald-400" />
+              <Droplets className="w-5 h-5 text-emerald-400" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
@@ -135,7 +115,7 @@ export default function ShellLayout({ children }) {
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 tracking-wide">
-                Bio-Flood & Moisture OS
+                Bio-Moisture OS
               </p>
             </div>
           </div>
@@ -172,9 +152,9 @@ export default function ShellLayout({ children }) {
             </div>
             <div className="mt-2.5 pt-2 border-t border-white/[0.06] grid grid-cols-2 gap-2 text-[11px]">
               <div>
-                <span className="text-slate-400 block">Stage Limit</span>
+                <span className="text-slate-400 block">Growth Stage</span>
                 <span className="font-mono font-semibold text-slate-100">
-                  {criticalDepthCm} cm ({growthStage.slice(0, 3)})
+                  {growthStage}
                 </span>
               </div>
               <div>
@@ -239,15 +219,8 @@ export default function ShellLayout({ children }) {
           })}
         </nav>
 
-        {/* Sidebar Bottom Hardware Snapshot */}
+        {/* Sidebar Bottom Loop Snapshot */}
         <div className="p-4 border-t border-white/[0.08] space-y-2.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Edge Fail-Safe
-            </span>
-            <span className="font-mono text-[11px] text-emerald-300">ARMED</span>
-          </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-cyan-400" />
@@ -263,8 +236,8 @@ export default function ShellLayout({ children }) {
               {controlMode.toUpperCase()}
             </span>
           </div>
-          <div className="text-[10px] font-mono text-slate-500 pt-1 truncate">
-            {activeNode.mcu} · {activeNode.ipAddress}
+          <div className="text-[10px] font-mono text-slate-500 truncate">
+            {activeNode.name}
           </div>
         </div>
       </aside>
@@ -293,11 +266,11 @@ export default function ShellLayout({ children }) {
             </div>
 
             <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
-              {/* Active Field Node Selector */}
+              {/* Active Plot Selector */}
               <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-1.5">
                 <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                 <select
-                  aria-label="Active Field Node"
+                  aria-label="Active Plot"
                   value={activeNodeId}
                   onChange={(e) => handleNodeChange(e.target.value)}
                   className="bg-transparent text-xs sm:text-sm font-medium text-slate-100 focus:outline-none cursor-pointer pr-1"
@@ -343,8 +316,8 @@ export default function ShellLayout({ children }) {
           {/* Global Demo Simulation Bar / Drawer (Accessible on Every Page) */}
           {simBarExpanded && (
             <div className="border-t border-white/[0.06] bg-white/[0.025] px-4 sm:px-6 lg:px-8 py-3">
-              <div className="flex flex-col xl:flex-row xl:items-center gap-4 justify-between">
-                <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-col xl:flex-row xl:items-center gap-3 justify-between">
+                <div className="flex items-center flex-wrap gap-2 shrink-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded-md">
                     Demo Simulation Controls
                   </span>
@@ -365,60 +338,17 @@ export default function ShellLayout({ children }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => applySimulationPreset('flash-flood')}
+                      onClick={() => applySimulationPreset('saturation')}
                       className="text-[11px] px-2 py-0.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 transition-colors cursor-pointer"
                     >
-                      Flash Flood
+                      Waterlogged
                     </button>
                   </div>
                 </div>
 
-                {/* Sliders */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
-                  {/* Water Level Slider */}
-                  <div className="flex items-center gap-3 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
-                    <Waves className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
-                        <span className="text-slate-300 font-medium whitespace-nowrap">
-                          Water Level (0–30 cm)
-                        </span>
-                        <span className="font-mono font-bold text-cyan-300 whitespace-nowrap">
-                          {waterLevel.toFixed(1)} cm{' '}
-                          <span className="text-slate-500 font-normal">
-                            / {criticalDepthCm}cm
-                          </span>
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        aria-label="Simulated Water Level"
-                        min={0}
-                        max={30}
-                        step={0.5}
-                        value={waterLevel}
-                        onChange={(e) => setWaterLevel(parseFloat(e.target.value))}
-                        style={{
-                          background: `linear-gradient(to right, ${
-                            waterLevel > criticalDepthCm ? '#EF4444' : '#06B6D4'
-                          } 0%, ${
-                            waterLevel > criticalDepthCm ? '#EF4444' : '#06B6D4'
-                          } ${waterPctOfScale}%, rgba(255,255,255,0.12) ${waterPctOfScale}%, rgba(255,255,255,0.12) 100%)`,
-                        }}
-                        className="agriflood-slider w-full rounded-full"
-                      />
-                      <div className="relative h-1.5 mt-0.5">
-                        <div
-                          className="absolute top-0 w-0.5 h-1.5 bg-red-400"
-                          style={{ left: `${criticalPctOfScale}%` }}
-                          title={`Critical Depth: ${criticalDepthCm} cm`}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Soil Moisture Slider */}
-                  <div className="flex items-center gap-3 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
+                {/* Soil Moisture Slider */}
+                <div className="flex-1 min-w-0 max-w-xl">
+                  <div className="flex items-center gap-3 min-w-0 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
                     <Droplets className="w-4 h-4 text-emerald-400 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
@@ -499,22 +429,6 @@ export default function ShellLayout({ children }) {
                   </span>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Optional WebSocket Live UI Danger Alert Ribbon */}
-          {websocketAlertsEnabled && risk.level === 'DANGER' && (
-            <div className="border-t border-red-500/30 bg-red-500/12 px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between text-xs text-red-200">
-              <div className="flex items-center gap-2 font-medium truncate">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
-                <span className="font-mono text-[11px] uppercase text-red-300">
-                  [WS-LIVE]
-                </span>
-                <span className="truncate">{risk.headline}</span>
-              </div>
-              <span className="font-mono text-[11px] text-red-300 shrink-0 ml-3">
-                {activeNode.shortName}
-              </span>
             </div>
           )}
         </header>

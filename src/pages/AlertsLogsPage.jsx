@@ -1,15 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import {
   BellRing,
-  ShieldCheck,
   Smartphone,
-  WifiOff,
   Search,
   AlertTriangle,
   ShieldAlert,
-  Zap,
   Dna,
-  Cpu,
   CheckCircle2,
 } from 'lucide-react';
 import { useAgriFlood } from '../context/AgriFloodContext';
@@ -26,8 +22,6 @@ const CATEGORY_FILTERS = [
 export default function AlertsLogsPage() {
   const {
     eventLogs,
-    websocketAlertsEnabled,
-    setWebsocketAlertsEnabled,
     twilioSmsEnabled,
     setTwilioSmsEnabled,
     twilioPhoneNumber,
@@ -133,7 +127,7 @@ export default function AlertsLogsPage() {
         <div className="space-y-3 max-h-[620px] overflow-y-auto pr-1">
           {filteredLogs.length === 0 ? (
             <div className="py-12 text-center text-sm text-slate-400">
-              No events match the current filter. Adjust the Demo Simulation sliders to generate live transitions.
+              No events match the current filter. Adjust the Demo Simulation slider to generate live transitions.
             </div>
           ) : (
             filteredLogs.map((evt) => {
@@ -176,43 +170,14 @@ export default function AlertsLogsPage() {
         </div>
       </section>
 
-      {/* Right Column: Notification & Offline Edge Fallback Controls */}
+      {/* Right Column: SMS Alert Dispatch Controls */}
       <aside className="xl:col-span-4 space-y-5">
-        {/* Alert Dispatch Channels */}
         <div className="glass-card rounded-2xl p-5 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-white/[0.08]">
             <BellRing className="w-4 h-4 text-cyan-400" />
             <h3 className="text-sm font-bold text-white">
               Notification Channels
             </h3>
-          </div>
-
-          {/* WebSocket Live UI Alerts */}
-          <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4 flex items-start justify-between gap-3">
-            <div>
-              <div className="text-sm font-semibold text-white flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                WebSocket Live UI Alerts
-              </div>
-              <p className="text-xs text-slate-400 mt-1">
-                Broadcasts an instant top-ribbon alarm across all routes whenever risk hits DANGER
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={websocketAlertsEnabled}
-              onClick={() => setWebsocketAlertsEnabled((v) => !v)}
-              className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                websocketAlertsEnabled ? 'bg-emerald-500' : 'bg-white/[0.15]'
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-                  websocketAlertsEnabled ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
           </div>
 
           {/* Twilio SMS Alerts */}
@@ -224,7 +189,7 @@ export default function AlertsLogsPage() {
                   Twilio SMS Alerts
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
-                  Dispatches farmer SMS warnings on submergence or drought breach
+                  Dispatches farmer SMS warnings on moisture saturation or drought breach
                 </p>
               </div>
               <button
@@ -261,47 +226,6 @@ export default function AlertsLogsPage() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Offline Edge Fallback Status Card */}
-        <div className="glass-card rounded-2xl p-5 border-emerald-500/30 bg-emerald-500/[0.05] space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <WifiOff className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  Offline Edge Fallback
-                </h3>
-                <span className="text-[11px] font-mono text-emerald-300">
-                  AUTONOMOUS FAIL-SAFE ACTIVE
-                </span>
-              </div>
-            </div>
-            <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-          </div>
-
-          <p className="text-xs text-slate-300/90 leading-relaxed">
-            Genotype critical depth & moisture rules are compiled directly into{' '}
-            <span className="font-mono text-white">{activeNode.mcu}</span> flash memory.
-            If cloud Wi-Fi or cellular backhaul disconnects, local closed-loop regulation continues uninterrupted:
-          </p>
-
-          <ul className="space-y-1.5 text-xs font-mono text-slate-200 pt-1">
-            <li className="flex items-center gap-2">
-              <Cpu className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              Local Green / Yellow / Red 50m LED Beacon
-            </li>
-            <li className="flex items-center gap-2">
-              <Cpu className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              Local 90dB Piezo Alarm Buzzer
-            </li>
-            <li className="flex items-center gap-2">
-              <Cpu className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              Autonomous Water Pump & Drain Valve Relays
-            </li>
-          </ul>
         </div>
       </aside>
     </div>

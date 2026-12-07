@@ -8,7 +8,6 @@ import {
 import {
   evaluateBiologicalRisk,
   computeAutoActuators,
-  getCriticalDepthCm,
 } from '../utils/riskEngine';
 
 const AgriFloodContext = createContext(null);
@@ -23,34 +22,28 @@ function makeEventId() {
 
 export function AgriFloodProvider({ children }) {
   const [genotypes, setGenotypes] = useState(initialGenotypes);
-  const [nodes, setNodes] = useState(INITIAL_NODES);
+  const [nodes] = useState(INITIAL_NODES);
   const [activeNodeId, setActiveNodeId] = useState('node-01');
 
   const [selectedCrop, setSelectedCrop] = useState('Rice');
   const [selectedGenotypeId, setSelectedGenotypeId] = useState('swarna-sub1');
   const [growthStage, setGrowthStage] = useState('Vegetative');
 
-  const [waterLevel, setWaterLevelState] = useState(8.5);
   const [soilMoisture, setSoilMoistureState] = useState(76);
 
   const [controlMode, setControlModeState] = useState('Auto');
   const [pumpOn, setPumpOnState] = useState(false);
   const [valveOpen, setValveOpenState] = useState(false);
 
-  // Calibration & hardware settings (Page 3)
-  const [samplingRateMin, setSamplingRateMin] = useState(5);
-  const [soilDensityBaseline, setSoilDensityBaseline] = useState(1.32);
-  const [hysteresisPct, setHysteresisPct] = useState(2);
-  const [movingAverageFilter, setMovingAverageFilter] = useState(true);
+  const hysteresisPct = 2;
 
-  // Notification & fallback settings (Page 4)
-  const [websocketAlertsEnabled, setWebsocketAlertsEnabled] = useState(true);
+  // Notification settings (Page: Alert & Event Logs)
   const [twilioSmsEnabled, setTwilioSmsEnabled] = useState(false);
   const [twilioPhoneNumber, setTwilioPhoneNumber] = useState('+91 98765 43210');
 
   const [eventLogs, setEventLogs] = useState(INITIAL_EVENT_LOGS);
   const [telemetryHistory, setTelemetryHistory] = useState(() =>
-    generateInitialHistory(8.5, 76)
+    generateInitialHistory(76)
   );
 
   const activeNode = useMemo(
@@ -63,20 +56,13 @@ export function AgriFloodProvider({ children }) {
     [genotypes, selectedGenotypeId]
   );
 
-  const criticalDepthCm = useMemo(
-    () => getCriticalDepthCm(activeGenotype, growthStage),
-    [activeGenotype, growthStage]
-  );
-
   const risk = useMemo(
     () =>
       evaluateBiologicalRisk({
-        waterLevel,
         soilMoisture,
         genotype: activeGenotype,
-        growthStage,
       }),
-    [waterLevel, soilMoisture, activeGenotype, growthStage]
+    [soilMoisture, activeGenotype]
   );
 
   const appendEvent = useCallback(
@@ -101,17 +87,15 @@ export function AgriFloodProvider({ children }) {
     valveOpen: false,
   });
 
-  // Closed-loop Auto Mode evaluation whenever telemetry, genotype, growth stage, mode, or hysteresis changes
+  // Closed-loop Auto mode evaluation whenever moisture, genotype, or mode changes
   useEffect(() => {
     let nextPump = pumpOn;
     let nextValve = valveOpen;
 
     if (controlMode === 'Auto') {
       const computed = computeAutoActuators({
-        waterLevel,
         soilMoisture,
         genotype: activeGenotype,
-        growthStage,
         prevPumpOn: pumpOn,
         prevValveOpen: valveOpen,
         hysteresisPct,
@@ -135,7 +119,7 @@ export function AgriFloodProvider({ children }) {
           category: 'EQUILIBRIUM',
           severity: 'SAFE',
           title: `Equilibrium Restored (${prev.riskLevel} → SAFE)`,
-          detail: `${activeGenotype.cultivar} (${growthStage}): Water ${waterLevel.toFixed(1)} cm / Moisture ${soilMoisture}% returned inside physiological comfort band.`,
+          detail: `${activeGenotype.cultivar} (${growthStage}): Soil moisture ${soilMoisture}% returned inside physiological comfort band.`,
         });
       } else {
         appendEvent({
@@ -168,8 +152,8 @@ export function AgriFloodProvider({ children }) {
           ? `Solenoid Drain Valve OPENED (${controlMode} Mode)`
           : `Solenoid Drain Valve CLOSED (${controlMode} Mode)`,
         detail: nextValve
-          ? `Triggered by depth ${waterLevel.toFixed(1)} cm (limit ${criticalDepthCm} cm) or moisture ${soilMoisture}% (max ${activeGenotype.maxMoisturePct}%).`
-          : `Drainage complete. Water level (${waterLevel.toFixed(1)} cm) and moisture (${soilMoisture}%) within safe thresholds.`,
+          ? `Triggered by soil moisture ${soilMoisture}% exceeding ${activeGenotype.maxMoisturePct}% ceiling.`
+          : `Drainage complete. Soil moisture (${soilMoisture}%) within safe thresholds.`,
       });
     }
 
@@ -179,7 +163,6 @@ export function AgriFloodProvider({ children }) {
       valveOpen: nextValve,
     };
   }, [
-    waterLevel,
     soilMoisture,
     activeGenotype,
     growthStage,
@@ -187,21 +170,19 @@ export function AgriFloodProvider({ children }) {
     hysteresisPct,
     risk.level,
     risk.headline,
-    criticalDepthCm,
     pumpOn,
     valveOpen,
     appendEvent,
   ]);
 
-  // Append telemetry history point smoothly when sliders move
+  // Append telemetry history point smoothly when slider moves
   const lastHistoryPushRef = useRef(0);
-  const recordTelemetryPoint = useCallback((nextWater, nextMoisture) => {
+  const recordTelemetryPoint = useCallback((nextMoisture) => {
     const now = Date.now();
     const label = formatNowTime();
     setTelemetryHistory((prev) => {
       const point = {
         time: label,
-        waterLevel: Number(nextWater.toFixed(1)),
         soilMoisture: Math.round(nextMoisture),
       };
       if (now - lastHistoryPushRef.current < 450 && prev.length > 0) {
@@ -212,22 +193,13 @@ export function AgriFloodProvider({ children }) {
     });
   }, []);
 
-  const setWaterLevel = useCallback(
-    (val) => {
-      const clamped = Math.max(0, Math.min(30, Number(val)));
-      setWaterLevelState(clamped);
-      recordTelemetryPoint(clamped, soilMoisture);
-    },
-    [soilMoisture, recordTelemetryPoint]
-  );
-
   const setSoilMoisture = useCallback(
     (val) => {
       const clamped = Math.max(0, Math.min(100, Math.round(Number(val))));
       setSoilMoistureState(clamped);
-      recordTelemetryPoint(waterLevel, clamped);
+      recordTelemetryPoint(clamped);
     },
-    [waterLevel, recordTelemetryPoint]
+    [recordTelemetryPoint]
   );
 
   const handleCropChange = useCallback(
@@ -240,7 +212,7 @@ export function AgriFloodProvider({ children }) {
           category: 'GENOTYPE',
           severity: 'INFO',
           title: `Crop Profile Switched → ${cropName} / ${firstOfCrop.cultivar}`,
-          detail: `Threshold bounds updated: ${firstOfCrop.vegetativeMaxDepthCm} cm veg / ${firstOfCrop.reproductiveMaxDepthCm} cm repro, ${firstOfCrop.minMoisturePct}%–${firstOfCrop.maxMoisturePct}% moisture.`,
+          detail: `Moisture threshold band updated to ${firstOfCrop.minMoisturePct}%–${firstOfCrop.maxMoisturePct}%.`,
         });
       }
     },
@@ -257,7 +229,7 @@ export function AgriFloodProvider({ children }) {
         category: 'GENOTYPE',
         severity: 'INFO',
         title: `Genotype Loaded → ${found.cultivar} (${found.geneticMarker})`,
-        detail: `Active limits: ${found.vegetativeMaxDepthCm} cm Veg / ${found.reproductiveMaxDepthCm} cm Repro, moisture band ${found.minMoisturePct}%–${found.maxMoisturePct}%.`,
+        detail: `Active moisture comfort band: ${found.minMoisturePct}%–${found.maxMoisturePct}%.`,
       });
     },
     [genotypes, appendEvent]
@@ -266,12 +238,11 @@ export function AgriFloodProvider({ children }) {
   const handleGrowthStageChange = useCallback(
     (stage) => {
       setGrowthStage(stage);
-      const nextDepth = getCriticalDepthCm(activeGenotype, stage);
       appendEvent({
         category: 'GENOTYPE',
         severity: 'INFO',
         title: `Growth Stage Updated → ${stage}`,
-        detail: `Critical flood ceiling for ${activeGenotype.cultivar} adjusted to ${nextDepth} cm.`,
+        detail: `Monitoring ${activeGenotype.cultivar} during ${stage} phase.`,
       });
     },
     [activeGenotype, appendEvent]
@@ -290,7 +261,7 @@ export function AgriFloodProvider({ children }) {
           category: 'SYSTEM',
           severity: 'INFO',
           title: `Switched Telemetry Focus → ${target.name}`,
-          detail: `Connected to ${target.mcu} (${target.firmware}) at ${target.plotLabel}.`,
+          detail: `Viewing stream for ${target.plotLabel}.`,
         },
         ...prev.slice(0, 99),
       ]);
@@ -307,7 +278,7 @@ export function AgriFloodProvider({ children }) {
         title: `Control Mode Switched → ${mode.toUpperCase()}`,
         detail:
           mode === 'Auto'
-            ? 'Closed-loop sensor automation re-engaged for Water Pump and Solenoid Drain Valve.'
+            ? 'Closed-loop moisture automation re-engaged for Water Pump and Solenoid Drain Valve.'
             : 'Manual override enabled. Operator assumes direct control of relay actuators.',
       });
     },
@@ -331,20 +302,7 @@ export function AgriFloodProvider({ children }) {
         category: 'GENOTYPE',
         severity: 'INFO',
         title: `New Genotype Registered → ${newGenotype.cultivar} (${newGenotype.crop})`,
-        detail: `Marker: ${newGenotype.geneticMarker}, Veg/Repro: ${newGenotype.vegetativeMaxDepthCm}/${newGenotype.reproductiveMaxDepthCm} cm, Moisture: ${newGenotype.minMoisturePct}%–${newGenotype.maxMoisturePct}%.`,
-      });
-    },
-    [appendEvent]
-  );
-
-  const addNode = useCallback(
-    (newNode) => {
-      setNodes((prev) => [...prev, newNode]);
-      appendEvent({
-        category: 'SYSTEM',
-        severity: 'INFO',
-        title: `Hardware Node Registered → ${newNode.name}`,
-        detail: `${newNode.mcu} provisioned at ${newNode.plotLabel}. Local 90dB buzzer & 50m LED fail-safe armed.`,
+        detail: `Marker: ${newGenotype.geneticMarker}, Moisture: ${newGenotype.minMoisturePct}%–${newGenotype.maxMoisturePct}%.`,
       });
     },
     [appendEvent]
@@ -356,31 +314,25 @@ export function AgriFloodProvider({ children }) {
         const midMoisture = Math.round(
           (activeGenotype.minMoisturePct + activeGenotype.maxMoisturePct) / 2
         );
-        const safeDepth = Number((criticalDepthCm * 0.35).toFixed(1));
-        setWaterLevelState(safeDepth);
         setSoilMoistureState(midMoisture);
-        recordTelemetryPoint(safeDepth, midMoisture);
+        recordTelemetryPoint(midMoisture);
       } else if (preset === 'drought') {
         const dryMoisture = Math.max(10, activeGenotype.minMoisturePct - 12);
-        setWaterLevelState(0.5);
         setSoilMoistureState(dryMoisture);
-        recordTelemetryPoint(0.5, dryMoisture);
-      } else if (preset === 'flash-flood') {
-        const floodDepth = Math.min(30, Number((criticalDepthCm + 4.5).toFixed(1)));
+        recordTelemetryPoint(dryMoisture);
+      } else if (preset === 'saturation') {
         const wetMoisture = Math.min(100, activeGenotype.maxMoisturePct + 6);
-        setWaterLevelState(floodDepth);
         setSoilMoistureState(wetMoisture);
-        recordTelemetryPoint(floodDepth, wetMoisture);
+        recordTelemetryPoint(wetMoisture);
       }
     },
-    [activeGenotype, criticalDepthCm, recordTelemetryPoint]
+    [activeGenotype, recordTelemetryPoint]
   );
 
   const value = {
     genotypes,
     addGenotype,
     nodes,
-    addNode,
     activeNodeId,
     activeNode,
     handleNodeChange,
@@ -391,9 +343,6 @@ export function AgriFloodProvider({ children }) {
     selectGenotypeById,
     growthStage,
     handleGrowthStageChange,
-    criticalDepthCm,
-    waterLevel,
-    setWaterLevel,
     soilMoisture,
     setSoilMoisture,
     controlMode,
@@ -405,16 +354,7 @@ export function AgriFloodProvider({ children }) {
     risk,
     telemetryHistory,
     eventLogs,
-    samplingRateMin,
-    setSamplingRateMin,
-    soilDensityBaseline,
-    setSoilDensityBaseline,
     hysteresisPct,
-    setHysteresisPct,
-    movingAverageFilter,
-    setMovingAverageFilter,
-    websocketAlertsEnabled,
-    setWebsocketAlertsEnabled,
     twilioSmsEnabled,
     setTwilioSmsEnabled,
     twilioPhoneNumber,
